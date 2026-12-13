@@ -55,8 +55,9 @@
   function refreshBoard() {
     const f = game.field;
     const root = f.m === -1n ? "<mi>i</mi>" : "<msqrt><mrow><mo>−</mo><mn>" + (-f.m) + "</mn></mrow></msqrt>";
-    const theta = f.trace ? "<mfrac><mrow><mn>1</mn><mo>+</mo>" + root + "</mrow><mn>2</mn></mfrac>" : root;
-    el("basis").innerHTML = '<math displaystyle="true"><mi>θ</mi><mo>=</mo>' + theta + "</math>";
+    const omega = f.trace ? "<mfrac><mrow><mn>1</mn><mo>+</mo>" + root + "</mrow><mn>2</mn></mfrac>" : root;
+    el("basis").innerHTML = `<math><msub><mi>R</mi><mn>−${-f.m}</mn></msub><mo>=</mo><mi>ℤ</mi><mo>+</mo><mi>ℤ</mi><mi>ω</mi></math>
+      <math displaystyle="true"><mi>ω</mi><mo>=</mo>${omega}</math>`;
     el("apply-seed").disabled = placing || !!edit?.error || (!edit && !game.moves.length);
     el("apply-seed").textContent = !edit && game.moves.length ? "Restart" : "Apply";
     el("seed-error").textContent = edit?.error ?? "";
@@ -111,7 +112,7 @@
   // term from the exact formatter as a native MathML expression.
   function setNotation(target, text) {
     target.replaceChildren();
-    const terms = /(\d*)(i√(\d+)|θ|i)(?:\/(\d+))?|(\d+)\/(\d+)/g;
+    const terms = /(\d*)(i√(\d+)|ω|i)(?:\/(\d+))?|(\d+)\/(\d+)/g;
     let offset = 0;
     for (const match of text.matchAll(terms)) {
       const [, scalar, unit, radicand, unitDenominator, integer, integerDenominator] = match;
@@ -263,7 +264,7 @@
       else el("place-seed").click();
     }
     else {
-      el("quotient-formula").textContent = qName(game.moves.length) + " = u + vθ";
+      el("quotient-formula").textContent = qName(game.moves.length) + " = u + vω";
       el("quotient-u").value = "";
       el("quotient-v").value = "0";
       el("quotient-error").textContent = "";

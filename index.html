@@ -85,7 +85,7 @@
               <label class="coordinate"><i>v</i><input id="seed-v" aria-label="Seed coefficient v" aria-describedby="seed-error" type="text" value="1/2" required spellcheck="false" autocomplete="off"></label>
               <button id="apply-seed" class="small" disabled>Apply</button>
             </div>
-            <div class="seed-detail"><span class="math">z₀ = u + vθ</span><span class="position" id="seed-position">In a gap</span></div>
+            <div class="seed-detail"><span class="math">z₀ = u + vω</span><span class="position" id="seed-position">In a gap</span></div>
             <p id="seed-error" class="form-message" role="status"></p>
           </form>
           <label class="exception-check"><input type="checkbox" id="allow-exceptional" checked>Allow <span class="math">0, ±1</span> as quotients</label>
@@ -135,12 +135,12 @@
     <div class="guide-copy">
       <p>Try to reach a quadratic integer. Each turn, choose a lattice center <i>q</i>. The new point is <span class="math">1/(q − z)</span>. The game ends as soon as your point is a quadratic integer. At that point the division is exact.</p>
       <h3>Try the moves in the figure</h3>
-      <p>In the opening field <span class="math">m = −19</span>, choose <span class="math">q₀ = 1 + θ</span>, the center at <span class="math"><math><mo>(</mo><mn>1.5</mn><mo>,</mo><mfrac><msqrt><mn>19</mn></msqrt><mn>2</mn></mfrac><mo>)</mo></math></span>. Then choose <span class="math">q₁ = −2 + θ</span> on the same row. With <b>Enter quotient</b>, those lattice-coordinate pairs are <b>(1, 1)</b> and <b>(−2, 1)</b>.</p>
+      <p>In the opening field <span class="math">m = −19</span>, choose <span class="math">q₀ = 1 + ω</span>, the center at <span class="math"><math><mo>(</mo><mn>1.5</mn><mo>,</mo><mfrac><msqrt><mn>19</mn></msqrt><mn>2</mn></mfrac><mo>)</mo></math></span>. Then choose <span class="math">q₁ = −2 + ω</span> on the same row. With <b>Enter quotient</b>, those lattice-coordinate pairs are <b>(1, 1)</b> and <b>(−2, 1)</b>.</p>
       <details class="trap-note"><summary>What happens when I choose 0 or ±1?</summary>
-        <p>These choices are enabled by default. Uncheck <b>Allow 0, ±1</b> to play with the restricted rule. These quotients can send the point back outside the central disk. In the example above, try <span class="math">q₁ = 0</span> after <span class="math">q₀ = 1 + θ</span>. You land at <span class="math">−z₀</span> in the opposite gap. The theorem in the paper shows that every sequence starting strictly inside a gap continues forever, even with these choices.</p>
+        <p>These choices are enabled by default. Uncheck <b>Allow 0, ±1</b> to play with the restricted rule. These quotients can send the point back outside the central disk. In the example above, try <span class="math">q₁ = 0</span> after <span class="math">q₀ = 1 + ω</span>. You land at <span class="math">−z₀</span> in the opposite gap. The theorem in the paper shows that every sequence starting strictly inside a gap continues forever, even with these choices.</p>
       </details>
       <h3>Change the starting point</h3>
-      <p>Use <b>Pick on plot</b> or type two coefficients in the basis <span class="math">{1, θ}</span>. A click favors simple fractions within a pixel. Fractions and finite decimals are exact. <b>Apply</b> starts a new run. A field change also starts a new run.</p>
+      <p>Use <b>Pick on plot</b> or type two coefficients in the basis <span class="math">{1, ω}</span>. A click favors simple fractions within a pixel. Fractions and finite decimals are exact. <b>Apply</b> starts a new run. A field change also starts a new run.</p>
       <h3>Read a move</h3>
       <p>The dark circle belongs to the chosen quotient. Compare the old point with that circle and its image with the red unit circle. Select a history row to revisit the move. <b>Undo move</b> lets you try a different choice.</p>
       <p><b>Divisions</b> shows each equality with its actual remainder. The seed denominator is the least positive integer that clears both lattice coefficients. <b>Cartesian</b> shows exact real and imaginary terms, with a decimal approximation for each point.</p>

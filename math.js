@@ -8,7 +8,7 @@ const TrapMath = (() => {
     return a;
   }
 
-  // Every field element is (u + vθ)/d in lowest terms, with d positive.
+  // Every field element is (u + vω)/d in lowest terms, with d positive.
   function element(u, v = 0n, d = 1n) {
     if (!d) throw new RangeError("A denominator must be nonzero.");
     if (d < 0n) return element(-u, -v, -d);
@@ -75,7 +75,7 @@ const TrapMath = (() => {
 
   function defaultSeed(field) {
     // At −15 the half/half seed is on the cover boundary. The circumcenter
-    // of 0, 1, θ is strictly inside the small triangular gap.
+    // of 0, 1, ω is strictly inside the small triangular gap.
     return field.m === -15n ? element(4n, 7n, 15n) : element(1n, 1n, 2n);
   }
 
@@ -213,7 +213,7 @@ const TrapMath = (() => {
     const imag = fraction(z.v, z.d * (cart ? 1n + f.trace : 1n));
     const text = real.n ? fractionText(real.n, real.d).replace("-", "−") : "";
     if (!imag.n) return text || "0";
-    const unit = cart ? (f.m === -1n ? "i" : "i√" + (-f.m)) : "θ";
+    const unit = cart ? (f.m === -1n ? "i" : "i√" + (-f.m)) : "ω";
     const n = imag.n < 0n ? -imag.n : imag.n;
     const term = (n === 1n ? "" : String(n)) + unit + (imag.d === 1n ? "" : "/" + imag.d);
     if (!text) return (imag.n < 0n ? "−" : "") + term;
