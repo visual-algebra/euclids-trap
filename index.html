@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5ee">
+  <title>Euclid’s trap · Visual Algebra</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="math.js"></script>
+  <script defer src="plot.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>Visual Algebra</div>
+      <button class="guide-button" id="open-guide"><span class="info-icon" aria-hidden="true">?</span>How to play</button>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><h1>Euclid’s trap</h1><p>Choose successive quotients to try to reach a quadratic integer.</p></div>
+      <div class="recurrence" aria-label="z sub k plus one equals one over q sub k minus z sub k">
+        <math displaystyle="true"><msub><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><msub><mi>q</mi><mi>k</mi></msub><mo>−</mo><msub><mi>z</mi><mi>k</mi></msub></mrow></mfrac></math>
+      </div>
+    </div>
+    <div class="workspace">
+      <div class="board-column">
+        <section class="board panel" aria-labelledby="plot-title">
+          <div class="plot-toolbar">
+            <h2 id="plot-title">Complex plane</h2>
+            <div class="plot-actions">
+              <button id="open-bounds" class="quiet" title="Set the coordinate bounds">Zoom</button>
+              <div class="zoom-pair"><button id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button></div>
+              <button id="reset-view" class="square" aria-label="Reset view" title="Reset view"><span class="fit-icon" aria-hidden="true"></span></button>
+            </div>
+          </div>
+          <div class="plot-surface">
+            <canvas id="plane" tabindex="0" aria-label="Interactive complex plane" aria-describedby="plot-help">Use Enter quotient to play a move by its lattice coordinates.</canvas>
+            <div id="plot-readout" class="plot-readout" hidden><span id="readout-value"></span><small id="readout-decimal"></small></div>
+          </div>
+          <div class="plot-caption">
+            <div class="legend" aria-label="Plot legend">
+              <span><i class="disk-key ordinary"></i>Unit disks</span>
+              <span><i class="disk-key central"></i>Central disk</span>
+              <span><i class="disk-key special"></i>Disks at ±1</span>
+              <span id="quotient-key" hidden><i class="disk-key selected"></i>Quotient</span>
+            </div>
+            <span id="plot-help">Drag to pan · Scroll or pinch to zoom</span>
+          </div>
+        </section>
+        <section class="turn-card" aria-labelledby="turn-title">
+          <span id="turn-symbol" class="turn-symbol" aria-hidden="true">q₀</span>
+          <div class="turn-copy" aria-live="polite"><h2 id="turn-title">Choose a quotient</h2><p id="turn-detail">Click a lattice center to make your first move.</p></div>
+          <button id="turn-action" class="turn-action">Enter quotient</button>
+        </section>
+        <details id="trap-note" class="trap-note" hidden>
+          <summary>Why does the point stay inside?</summary>
+          <p>From a gap, every quotient is more than one unit away. The inversion takes the reciprocal of that distance, so the next point lies inside the central disk. In a ring with gaps, each quotient other than 0 and ±1 has magnitude at least 2. Its unit disk misses the open central disk, and the same argument applies at the next move.</p>
+        </details>
+      </div>
+      <aside class="sidebar" aria-label="Game settings and history">
+        <section class="panel setup" aria-labelledby="setup-title">
+          <h2 id="setup-title">Game setup</h2>
+          <div class="field-line"><label for="field">Quadratic field</label>
+            <select id="field">
+              <option value="-1">m = −1</option><option value="-2">m = −2</option><option value="-3">m = −3</option>
+              <option value="-7">m = −7</option><option value="-11">m = −11</option><option value="-19" selected>m = −19</option>
+              <option value="-43">m = −43</option><option value="-67">m = −67</option><option value="-163">m = −163</option>
+              <option value="custom">Custom m…</option>
+            </select>
+          </div>
+          <form id="custom-field" hidden>
+            <label for="custom-m">Negative squarefree integer</label>
+            <div class="inline-input"><input id="custom-m" type="text" placeholder="e.g. −23" required><button class="small">Apply</button></div>
+            <p id="field-message" class="form-message" role="status"></p>
+          </form>
+          <p class="basis math" id="basis"></p>
+          <form id="seed-form" class="seed-form">
+            <div class="section-line"><label class="group-label" for="seed-u">Initial seed <span class="math">z₀</span></label>
+              <button type="button" id="place-seed" class="text-button" aria-pressed="false"><span class="target-icon" aria-hidden="true"></span><span id="place-label">Pick on plot</span></button>
+            </div>
+            <div class="coordinate-row">
+              <label class="coordinate"><i>u</i><input id="seed-u" aria-label="Seed coefficient u" aria-describedby="seed-error" type="text" value="1/2" required spellcheck="false" autocomplete="off"></label>
+              <label class="coordinate"><i>v</i><input id="seed-v" aria-label="Seed coefficient v" aria-describedby="seed-error" type="text" value="1/2" required spellcheck="false" autocomplete="off"></label>
+              <button id="apply-seed" class="small" disabled>Apply</button>
+            </div>
+            <div class="seed-detail"><span class="math">z₀ = u + vθ</span><span class="position" id="seed-position">In a gap</span></div>
+            <p id="seed-error" class="form-message" role="status"></p>
+          </form>
+          <label class="exception-check"><input type="checkbox" id="allow-exceptional" checked>Allow <span class="math">0, ±1</span> as quotients</label>
+        </section>
+        <section class="panel history" aria-labelledby="history-title">
+          <div class="history-head"><h2 id="history-title">Move history</h2><button id="undo" class="text-button" disabled><span aria-hidden="true">↶</span> Undo move</button></div>
+          <div class="history-options">
+            <fieldset class="output-mode"><legend>Display coordinates</legend>
+              <div class="segments"><label><input type="radio" name="output" value="lattice" checked><span>Lattice</span></label><label><input type="radio" name="output" value="cartesian"><span>Cartesian</span></label></div>
+            </fieldset>
+            <div class="sequence-options" role="group" aria-label="Show sequences">
+              <label><input id="show-q" type="checkbox" checked><span><i>q</i>-sequence</span></label>
+              <label><input id="show-z" type="checkbox" checked><span><i>z</i>-sequence</span></label>
+              <label><input id="show-division" type="checkbox" aria-label="Show division sequence">Divisions</label>
+            </div>
+          </div>
+          <div id="history-list" aria-label="Sequence entries" class="history-list"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="quotient-dialog" aria-labelledby="quotient-title">
+    <div class="dialog-head"><h2 id="quotient-title">Enter quotient</h2><button class="close-dialog" aria-label="Close">×</button></div>
+    <form id="quotient-form">
+      <p class="dialog-note">Enter integer coefficients for <span id="quotient-formula" class="math"></span>.</p>
+      <div class="coordinate-row">
+        <label class="coordinate"><i>u</i><input id="quotient-u" type="text" aria-label="Quotient coefficient u" required autocomplete="off"></label>
+        <label class="coordinate"><i>v</i><input id="quotient-v" type="text" aria-label="Quotient coefficient v" required autocomplete="off"></label>
+      </div>
+      <p class="form-message" id="quotient-error" role="status"></p>
+      <button class="primary">Play move</button>
+    </form>
+  </dialog>
+  <dialog id="bounds-dialog" aria-labelledby="bounds-title">
+    <div class="dialog-head"><h2 id="bounds-title">Zoom</h2><button class="close-dialog" aria-label="Close">×</button></div>
+    <form id="bounds-form">
+      <p class="dialog-note">Set the real and imaginary ranges. Both axes use the same scale.</p>
+      <div class="bounds-grid">
+        <label>Minimum x<input id="xmin" type="number" step="any" required></label><label>Maximum x<input id="xmax" type="number" step="any" required></label>
+        <label>Minimum y<input id="ymin" type="number" step="any" required></label><label>Maximum y<input id="ymax" type="number" step="any" required></label>
+      </div>
+      <p class="form-message" id="bounds-error" role="status"></p><button class="primary">Apply zoom</button>
+    </form>
+  </dialog>
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-head"><h2 id="guide-title">How to play</h2><button class="close-dialog" aria-label="Close">×</button></div>
+    <div class="guide-copy">
+      <p>Try to reach a quadratic integer. Each turn, choose a lattice center <i>q</i>. The new point is <span class="math">1/(q − z)</span>. The game ends as soon as your point is a quadratic integer. At that point the division is exact.</p>
+      <h3>Try the moves in the figure</h3>
+      <p>In the opening field <span class="math">m = −19</span>, choose <span class="math">q₀ = 1 + θ</span>, the center at <span class="math"><math><mo>(</mo><mn>1.5</mn><mo>,</mo><mfrac><msqrt><mn>19</mn></msqrt><mn>2</mn></mfrac><mo>)</mo></math></span>. Then choose <span class="math">q₁ = −2 + θ</span> on the same row. With <b>Enter quotient</b>, those lattice-coordinate pairs are <b>(1, 1)</b> and <b>(−2, 1)</b>.</p>
+      <details class="trap-note"><summary>What happens when I choose 0 or ±1?</summary>
+        <p>These choices are enabled by default. Uncheck <b>Allow 0, ±1</b> to play with the restricted rule. These quotients can send the point back outside the central disk. In the example above, try <span class="math">q₁ = 0</span> after <span class="math">q₀ = 1 + θ</span>. You land at <span class="math">−z₀</span> in the opposite gap. The theorem in the paper shows that every sequence starting strictly inside a gap continues forever, even with these choices.</p>
+      </details>
+      <h3>Change the starting point</h3>
+      <p>Use <b>Pick on plot</b> or type two coefficients in the basis <span class="math">{1, θ}</span>. A click favors simple fractions within a pixel. Fractions and finite decimals are exact. <b>Apply</b> starts a new run. A field change also starts a new run.</p>
+      <h3>Read a move</h3>
+      <p>The dark circle belongs to the chosen quotient. Compare the old point with that circle and its image with the red unit circle. Select a history row to revisit the move. <b>Undo move</b> lets you try a different choice.</p>
+      <p><b>Divisions</b> shows each equality with its actual remainder. The seed denominator is the least positive integer that clears both lattice coefficients. <b>Cartesian</b> shows exact real and imaginary terms, with a decimal approximation for each point.</p>
+      <h3>Move around</h3>
+      <p>Drag to pan. Scroll or pinch to zoom around the pointer or gesture. With the plot focused, use the arrow keys, +, −, or Home. Open <b>Zoom</b> to set the window bounds.</p>
+    </div>
+  </dialog>
+  <noscript>Enable JavaScript to play Euclid’s trap.</noscript>
+</body>
+</html>
