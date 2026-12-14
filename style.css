@@ -118,7 +118,7 @@ h2 { font-size: 24px; line-height: 1.1; letter-spacing: -.035em; }
 .position { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; }
 .position::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #6b876c; }
 .exception-check, .sequence-options label { display: inline-flex; align-items: center; cursor: pointer; }
-.exception-check { margin-top: 12px; gap: 5px; font-size: 13px; }
+.exception-check { display: flex; width: fit-content; margin-top: 12px; gap: 5px; font-size: 13px; }
 .exception-check input { margin-right: 2px; }
 #custom-field { margin-top: 9px; }
 .inline-input { display: flex; gap: 6px; margin-top: 4px; }

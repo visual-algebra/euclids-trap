@@ -17,6 +17,7 @@
 
   function boardState() {
     return { game, review, placing, draft: edit?.value ?? null,
+      fadeMoves: el("fade-moves").checked, showArrows: el("show-arrows").checked,
       allowExceptional: el("allow-exceptional").checked,
       canPlay: !game.finished && !placing && !edit && review === null };
   }
@@ -274,6 +275,7 @@
 
   el("turn-action").addEventListener("click", turnAction);
   el("undo").addEventListener("click", undo);
+  for (const id of ["fade-moves", "show-arrows"]) el(id).addEventListener("change", () => plot.setState(boardState()));
   el("allow-exceptional").addEventListener("change", refreshBoard);
   el("quotient-form").addEventListener("submit", event => {
     event.preventDefault();

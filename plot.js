@@ -242,9 +242,29 @@ class TrapPlot {
     ctx.fill();
   }
 
-  mark(z, box, name, color, radius, below = false, hollow = false) {
-    const ctx = this.ctx, p = this.screen(z, box);
-    if (!this.within(p, box, 12)) return;
+  arrow(move, box) {
+    const from = this.screen(move.before, box), to = this.screen(move.after, box);
+    const dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy);
+    // At this scale the endpoint dots already overlap.
+    if (!Number.isFinite(length) || length <= 13) return;
+    const ux = dx / length, uy = dy / length;
+    const tipX = to.x - 7 * ux, tipY = to.y - 7 * uy;
+    const head = Math.min(7, (length - 12) * 0.6);
+    const ctx = this.ctx;
+    ctx.strokeStyle = "#80514a";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(from.x + 5 * ux, from.y + 5 * uy);
+    ctx.lineTo(tipX, tipY);
+    ctx.moveTo(tipX - head * ux - head * 0.48 * uy, tipY - head * uy + head * 0.48 * ux);
+    ctx.lineTo(tipX, tipY);
+    ctx.lineTo(tipX - head * ux + head * 0.48 * uy, tipY - head * uy - head * 0.48 * ux);
+    ctx.stroke();
+  }
+
+  drawDot({ p, radius, color, hollow, opacity }) {
+    const ctx = this.ctx;
+    ctx.globalAlpha = opacity;
     ctx.beginPath();
     ctx.arc(p.x, p.y, radius, 0, 2 * Math.PI);
     ctx.fillStyle = hollow ? "#fffef9" : color;
@@ -252,7 +272,11 @@ class TrapPlot {
     ctx.strokeStyle = hollow ? color : "#fffef9";
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    if (!name) return;
+  }
+
+  drawLabel({ p, name, color, below, opacity }, box) {
+    const ctx = this.ctx;
+    ctx.globalAlpha = 1;
     ctx.font = "italic 18px Baskerville, Georgia, serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
@@ -264,6 +288,7 @@ class TrapPlot {
     ctx.strokeStyle = "#fcfcf6";
     ctx.strokeText(name, x, y);
     ctx.fillStyle = color;
+    ctx.globalAlpha = opacity;
     ctx.fillText(name, x, y);
   }
 
@@ -271,6 +296,12 @@ class TrapPlot {
     const { game, review, draft } = this.state, { moves } = game;
     const ctx = this.ctx, focus = review ?? moves.length - 1, active = moves[focus];
     const point = index => index === 0 ? game.seed : moves[index - 1].after;
+    const marks = [];
+    const mark = (z, box, name, color, radius, below = false, hollow = false) => {
+      const p = this.screen(z, box);
+      if (this.within(p, box, 12)) marks.push({ p, name, color, radius, below, hollow, opacity: ctx.globalAlpha });
+    };
+    const opacity = i => this.state.fadeMoves ? Math.max(.10, .45 * .71 ** Math.abs(focus - i)) : 1;
     const end = moves.length;
     const result = focus + 1;
     const seen = new Set(active ? [active.q.u + "/" + active.q.v] : []);
@@ -280,31 +311,43 @@ class TrapPlot {
       const q = moves[i].q, key = q.u + "/" + q.v;
       if (i === focus || seen.has(key)) continue;
       seen.add(key);
-      ctx.globalAlpha = Math.max(.10, .45 * .71 ** Math.abs(focus - i));
+      ctx.globalAlpha = opacity(i);
       this.disk(q, box, "#2a5642", null, 1.6);
-      this.mark(q, box, "q" + TrapMath.sub(i), "#315b48", 3.2, true);
+      mark(q, box, "q" + TrapMath.sub(i), "#315b48", 3.2, true);
     }
     ctx.globalAlpha = 1;
     if (active) {
       this.disk(active.q, box, "#234e3d", "rgba(71, 116, 81, .07)", 2.2, TrapMath.exceptional(active.q));
-      this.mark(active.q, box, "q" + TrapMath.sub(focus), "#214b39", 4.1, true);
+      mark(active.q, box, "q" + TrapMath.sub(focus), "#214b39", 4.1, true);
     }
     const hover = this.hover;
     if (hover?.kind === "quotient") {
       const color = hover.blocked ? "#986d35" : "#204a39";
       this.disk(hover.value, box, color, "rgba(62, 99, 67, .055)", 2.2, true);
-      this.mark(hover.value, box, "q" + TrapMath.sub(moves.length), color, 4, true);
+      mark(hover.value, box, "q" + TrapMath.sub(moves.length), color, 4, true);
     }
     for (let i = 0; i <= end; i++) {
       if (i === result || (active && i === focus)) continue;
-      ctx.globalAlpha = Math.max(.16, .48 * .75 ** Math.abs(result - i));
-      this.mark(point(i), box, "z" + TrapMath.sub(i), "#9c5148", 3.3);
+      ctx.globalAlpha = this.state.fadeMoves ? Math.max(.16, .48 * .75 ** Math.abs(result - i)) : 1;
+      mark(point(i), box, "z" + TrapMath.sub(i), "#9c5148", 3.3);
     }
     ctx.globalAlpha = 1;
-    if (active?.after) this.mark(active.before, box, "z" + TrapMath.sub(focus), "#a6463d", 4, false, true);
-    this.mark(point(result), box, "z" + TrapMath.sub(result), "#b53630", 5.4);
+    if (active?.after) mark(active.before, box, "z" + TrapMath.sub(focus), "#a6463d", 4, false, true);
+    mark(point(result), box, "z" + TrapMath.sub(result), "#b53630", 5.4);
     const preview = hover?.kind === "seed" ? hover.value : draft;
-    if (preview) this.mark(preview, box, "z₀′", "#9c5f2d", 4.5, true, true);
+    if (preview) mark(preview, box, "z₀′", "#9c5f2d", 4.5, true, true);
+    if (this.state.showArrows) {
+      moves.forEach((move, i) => {
+        if (i === focus) return;
+        ctx.globalAlpha = opacity(i);
+        this.arrow(move, box);
+      });
+      ctx.globalAlpha = 1;
+      if (active) this.arrow(active, box);
+    }
+    for (const item of marks) this.drawDot(item);
+    for (const item of marks) this.drawLabel(item, box);
+    ctx.globalAlpha = 1;
   }
 
   grid(box, step, color, width) {
