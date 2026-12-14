@@ -1,5 +1,7 @@
 "use strict";
 
+const POINT_RADIUS = 5.4;
+
 function niceTickStep(scale) {
   const wanted = 58 / scale;
   const power = 10 ** Math.floor(Math.log10(wanted));
@@ -283,8 +285,8 @@ class TrapPlot {
       const cx = (from.x + toX) / 2 + uy * bend;
       const cy = (from.y + toY) / 2 - ux * bend;
       const angle = Math.atan2(toY - cy, toX - cx);
-      const tipX = toX - (visible ? 9 : 3) * Math.cos(angle);
-      const tipY = toY - (visible ? 9 : 3) * Math.sin(angle);
+      const tipX = toX - (visible ? POINT_RADIUS + 1 : 3) * Math.cos(angle);
+      const tipY = toY - (visible ? POINT_RADIUS + 1 : 3) * Math.sin(angle);
       ctx.beginPath();
       const startAngle = Math.atan2(cy - from.y, cx - from.x);
       ctx.moveTo(from.x + 7 * Math.cos(startAngle), from.y + 7 * Math.sin(startAngle));
@@ -307,8 +309,8 @@ class TrapPlot {
     }
     if (visible) {
       ctx.shadowColor = "#9239ed";
-      ctx.shadowBlur = 12;
-      this.drawDot({ p: dest, radius: 8, color, opacity: 1, hollow: length < 10 });
+      ctx.shadowBlur = 6;
+      this.drawDot({ p: dest, radius: POINT_RADIUS, color, opacity: 1, hollow: length < 10 });
       ctx.shadowBlur = 0;
       this.drawLabel({ p: dest, name: "z" + TrapMath.sub(game.moves.length + 1),
         color, below: true, opacity: 1 }, box);
@@ -387,7 +389,7 @@ class TrapPlot {
     }
     ctx.globalAlpha = 1;
     if (active?.after) mark(active.before, box, "z" + TrapMath.sub(focus), "#a6463d", 4, false, true);
-    mark(point(result), box, "z" + TrapMath.sub(result), "#b53630", 5.4);
+    mark(point(result), box, "z" + TrapMath.sub(result), "#b53630", POINT_RADIUS);
     const preview = hover?.kind === "seed" ? hover.value : draft;
     if (preview) mark(preview, box, "z₀′", "#9c5f2d", 4.5, true, true);
     if (this.state.showArrows) {
