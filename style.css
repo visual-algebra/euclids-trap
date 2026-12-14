@@ -203,3 +203,21 @@ dialog::backdrop { background: #17261d5c; }
   .recurrence { display: none; }
   .masthead-inner, main { padding-inline: 10px; }
 }
+
+.preview-options { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 5px 12px; margin-inline: 0; border: 0; padding: 0; min-width: 0; }
+.preview-options legend { color: var(--muted); font: 600 13px var(--sans); padding: 0; margin-bottom: 5px; }
+.preview-options label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 12px; }
+.preview-options input { margin: 0; width: 15px; height: 15px; accent-color: var(--green); }
+#geometry { border-top: 1px solid var(--line); padding: 9px 18px; background: #f6f8f1; }
+#geometry table { border-collapse: collapse; text-align: right; width: 100%; table-layout: fixed; }
+#geometry th { font-size: 13px; font-weight: 600; color: var(--muted); }
+#geometry th:first-child { text-align: left; }
+#geometry tbody tr:first-child th { color: #b52e26; }
+#geometry tbody tr:last-child th { color: #1558ae; }
+#geometry td { font: 17px/1.35 var(--serif); font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
+#geometry-product { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 6px; font-size: 13px; white-space: pre-wrap; }
+@media (max-width: 580px) {
+  #geometry { padding: 8px; }
+  #geometry th, #geometry-product { font-size: 11px; }
+  #geometry td { font-size: 14px; }
+}

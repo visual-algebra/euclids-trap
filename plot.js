@@ -275,7 +275,7 @@ class TrapPlot {
     ctx.save();
     // Curve over nearby center markers. Clip a distant destination to an
     // arrow at the edge, keeping the actual coordinates in the readout.
-    if (length > 1 && this.within(from, box)) {
+    if (!this.state.geometry && length > 1 && this.within(from, box)) {
       const ux = dx / length, uy = dy / length;
       const edgeX = ux ? ((ux > 0 ? box.right : box.left) - from.x) / ux : Infinity;
       const edgeY = uy ? ((uy > 0 ? box.bottom : box.top) - from.y) / uy : Infinity;
@@ -337,7 +337,11 @@ class TrapPlot {
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     const width = ctx.measureText(name).width;
-    const x = p.x + 8 + width < box.right ? p.x + 8 : p.x - width - 8;
+    // Keep the current label clear of the incoming angle and its arc.
+    const current = this.hover?.geometry && name === "z" + TrapMath.sub(this.state.game.moves.length);
+    const left = current && p.x - width - 8 > box.left;
+    if (current) below = this.hover.geometry.incoming.angle > 0;
+    const x = !left && p.x + 8 + width < box.right ? p.x + 8 : p.x - width - 8;
     const y = Math.max(box.top + 16, Math.min(box.bottom - 2, p.y + (below ? 18 : -8)));
     ctx.lineWidth = 3.3;
     ctx.lineJoin = "round";
@@ -378,8 +382,12 @@ class TrapPlot {
     }
     const hover = this.hover;
     if (hover?.kind === "quotient") {
+      if (hover.geometry) {
+        this.disk(hover.value, box, "#b6332a", "rgba(211,67,58,.12)", 3.2);
+        this.disk(hover.endCenter, box, "#326ab6", "rgba(44,102,180,.09)", 2, true);
+      }
       const color = hover.blocked ? "#986d35" : "#204a39";
-      this.disk(hover.value, box, color, "rgba(62, 99, 67, .055)", 2.2, true);
+      if (!hover.geometry) this.disk(hover.value, box, color, "rgba(62, 99, 67, .055)", 2.2, true);
       mark(hover.value, box, "q" + TrapMath.sub(moves.length), color, 3.4, true);
     }
     for (let i = 0; i <= end; i++) {
@@ -401,6 +409,7 @@ class TrapPlot {
       ctx.globalAlpha = 1;
       if (active) this.arrow(active, box);
     }
+    if (hover?.geometry) InversionGeometry.draw(this, box, hover);
     for (const item of marks) this.drawDot(item);
     for (const item of marks) this.drawLabel(item, box);
     if (hover?.destination) this.drawDestination(hover.destination, box);
@@ -520,9 +529,13 @@ class TrapPlot {
         hit.label === this.hover.label && TrapMath.equal(hit.value, this.hover.value))) return;
     const { game, preview, canPlay, allowExceptional } = this.state;
     if (preview && canPlay && hit?.kind === "quotient" && !hit.blocked) {
+      hit.endCenter = TrapMath.element(0n);
       hit.destination = game.preview(hit.value, allowExceptional).after;
       const box = this.layout();
       hit.offscreen = !this.within(this.screen(hit.destination, box), box);
+    }
+    if (this.state.geometry && hit?.destination) {
+      hit.geometry = InversionGeometry.measure(TrapMath, game.field, game.point, hit);
     }
     this.hover = hit;
     this.handlers.hover(hit);

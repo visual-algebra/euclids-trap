@@ -15,9 +15,11 @@
   const rName = index => index === -2 ? "a" : index === -1 ? "b" : "r" + M.sub(index);
   const fmt = value => M.format(value, game.field, output);
 
+  const previewMode = () => document.querySelector('input[name="preview"]:checked').value;
+
   function boardState() {
     return { game, review, placing, draft: edit?.value ?? null,
-      preview: el("preview").checked, fadeMoves: el("fade-moves").checked, showArrows: el("show-arrows").checked,
+      preview: previewMode() !== "none", geometry: previewMode() === "geometry", fadeMoves: el("fade-moves").checked, showArrows: el("show-arrows").checked,
       allowExceptional: el("allow-exceptional").checked,
       canPlay: !game.finished && !placing && !edit && review === null };
   }
@@ -27,6 +29,7 @@
   });
 
   function showHover(hit) {
+    if (!el("geometry").hidden) InversionGeometry.display(hit?.geometry);
     el("quotient-key").hidden = !game.moves.length && hit?.kind !== "quotient";
     el("plot-readout").hidden = !hit;
     if (!hit) return;
@@ -60,6 +63,7 @@
   }
 
   function refreshBoard() {
+    el("geometry").hidden = previewMode() !== "geometry";
     const f = game.field;
     const root = f.m === -1n ? "<mi>i</mi>" : "<msqrt><mrow><mo>−</mo><mn>" + (-f.m) + "</mn></mrow></msqrt>";
     const omega = f.trace ? "<mfrac><mrow><mn>1</mn><mo>+</mo>" + root + "</mrow><mn>2</mn></mfrac>" : root;
@@ -281,7 +285,10 @@
 
   el("turn-action").addEventListener("click", turnAction);
   el("undo").addEventListener("click", undo);
-  for (const id of ["preview", "fade-moves", "show-arrows"]) el(id).addEventListener("change", () => plot.setState(boardState()));
+  for (const input of document.querySelectorAll('input[name="preview"]')) {
+    input.addEventListener("change", refreshBoard);
+  }
+  for (const id of ["fade-moves", "show-arrows"]) el(id).addEventListener("change", () => plot.setState(boardState()));
   el("allow-exceptional").addEventListener("change", refreshBoard);
   el("quotient-form").addEventListener("submit", event => {
     event.preventDefault();
