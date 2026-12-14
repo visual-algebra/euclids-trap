@@ -97,7 +97,8 @@ class TrapPlot {
   resetView() {
     const field = this.state.game.field;
     const height = Math.min(field.height, 1e9);
-    this.view = { x: (1 + field.shift) / 2, y: height / 2, spanY: height + 2.75, spanX: null };
+    // Frame rows −1 through +2, with three quarters of a unit beyond each outer center.
+    this.view = { x: (1 + field.shift) / 2, y: height / 2, spanY: 3 * height + 1.5, spanX: null };
     this.setHover(null);
     this.invalidate();
   }
