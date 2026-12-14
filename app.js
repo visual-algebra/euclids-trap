@@ -17,7 +17,7 @@
 
   function boardState() {
     return { game, review, placing, draft: edit?.value ?? null,
-      fadeMoves: el("fade-moves").checked, showArrows: el("show-arrows").checked,
+      preview: el("preview").checked, fadeMoves: el("fade-moves").checked, showArrows: el("show-arrows").checked,
       allowExceptional: el("allow-exceptional").checked,
       canPlay: !game.finished && !placing && !edit && review === null };
   }
@@ -31,6 +31,12 @@
     el("plot-readout").hidden = !hit;
     if (!hit) return;
     setNotation(el("readout-value"), hit.label + " = " + fmt(hit.value));
+    const next = el("readout-next");
+    next.hidden = !hit.destination;
+    if (hit.destination) {
+      setNotation(next, zName(game.moves.length + 1) + " = " + fmt(hit.destination) +
+        (hit.offscreen ? " (outside view)" : ""));
+    }
     el("readout-decimal").textContent = hit.blocked ? "Enable “Allow 0, ±1” to play." :
       output === "cartesian" ? M.approximate(game.field, hit.value) : "";
   }
@@ -275,7 +281,7 @@
 
   el("turn-action").addEventListener("click", turnAction);
   el("undo").addEventListener("click", undo);
-  for (const id of ["fade-moves", "show-arrows"]) el(id).addEventListener("change", () => plot.setState(boardState()));
+  for (const id of ["preview", "fade-moves", "show-arrows"]) el(id).addEventListener("change", () => plot.setState(boardState()));
   el("allow-exceptional").addEventListener("change", refreshBoard);
   el("quotient-form").addEventListener("submit", event => {
     event.preventDefault();

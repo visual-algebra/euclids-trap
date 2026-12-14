@@ -40,7 +40,7 @@ function fillWithTile(ctx, tile, tileBox, box, rect) {
 function paintCover(ctx, field, radius, rect) {
   const circles = new Path2D(), centers = new Path2D();
   const lineWidth = Math.min(1.05, radius * 0.13);
-  const dot = Math.min(3, radius * 0.16);
+  const dot = Math.min(2.6, radius * 0.16);
   const padding = radius + lineWidth;
   const rowStep = radius * field.height;
   const first = Math.ceil((rect.top - padding) / rowStep);
@@ -262,6 +262,60 @@ class TrapPlot {
     ctx.stroke();
   }
 
+  drawDestination(z, box) {
+    const ctx = this.ctx, { game } = this.state;
+    const from = this.screen(game.point, box), dest = this.screen(z, box);
+    const dx = dest.x - from.x, dy = dest.y - from.y;
+    const length = Math.hypot(dx, dy);
+    if (!Number.isFinite(length)) return;
+    const color = "#7431bb";
+    const visible = this.within(dest, box);
+    ctx.save();
+    // Curve over nearby center markers. Clip a distant destination to an
+    // arrow at the edge, keeping the actual coordinates in the readout.
+    if (length > 1 && this.within(from, box)) {
+      const ux = dx / length, uy = dy / length;
+      const edgeX = ux ? ((ux > 0 ? box.right : box.left) - from.x) / ux : Infinity;
+      const edgeY = uy ? ((uy > 0 ? box.bottom : box.top) - from.y) / uy : Infinity;
+      const distance = visible ? length : Math.min(edgeX, edgeY);
+      const toX = from.x + distance * ux, toY = from.y + distance * uy;
+      const bend = (ux < 0 ? -1 : 1) * Math.min(48, Math.max(30, distance * .42));
+      const cx = (from.x + toX) / 2 + uy * bend;
+      const cy = (from.y + toY) / 2 - ux * bend;
+      const angle = Math.atan2(toY - cy, toX - cx);
+      const tipX = toX - (visible ? 9 : 3) * Math.cos(angle);
+      const tipY = toY - (visible ? 9 : 3) * Math.sin(angle);
+      ctx.beginPath();
+      const startAngle = Math.atan2(cy - from.y, cx - from.x);
+      ctx.moveTo(from.x + 7 * Math.cos(startAngle), from.y + 7 * Math.sin(startAngle));
+      ctx.quadraticCurveTo(cx, cy, tipX, tipY);
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#fffef9";
+      ctx.stroke();
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      for (const offset of [-.46, .46]) {
+        ctx.lineTo(tipX - 10 * Math.cos(angle + offset), tipY - 10 * Math.sin(angle + offset));
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    if (visible) {
+      ctx.shadowColor = "#9239ed";
+      ctx.shadowBlur = 12;
+      this.drawDot({ p: dest, radius: 8, color, opacity: 1, hollow: length < 10 });
+      ctx.shadowBlur = 0;
+      this.drawLabel({ p: dest, name: "z" + TrapMath.sub(game.moves.length + 1),
+        color, below: true, opacity: 1 }, box);
+    }
+    ctx.restore();
+  }
+
   drawDot({ p, radius, color, hollow, opacity }) {
     const ctx = this.ctx;
     ctx.globalAlpha = opacity;
@@ -318,13 +372,13 @@ class TrapPlot {
     ctx.globalAlpha = 1;
     if (active) {
       this.disk(active.q, box, "#234e3d", "rgba(71, 116, 81, .07)", 2.2, TrapMath.exceptional(active.q));
-      mark(active.q, box, "q" + TrapMath.sub(focus), "#214b39", 4.1, true);
+      mark(active.q, box, "q" + TrapMath.sub(focus), "#214b39", 3.5, true);
     }
     const hover = this.hover;
     if (hover?.kind === "quotient") {
       const color = hover.blocked ? "#986d35" : "#204a39";
       this.disk(hover.value, box, color, "rgba(62, 99, 67, .055)", 2.2, true);
-      mark(hover.value, box, "q" + TrapMath.sub(moves.length), color, 4, true);
+      mark(hover.value, box, "q" + TrapMath.sub(moves.length), color, 3.4, true);
     }
     for (let i = 0; i <= end; i++) {
       if (i === result || (active && i === focus)) continue;
@@ -347,6 +401,7 @@ class TrapPlot {
     }
     for (const item of marks) this.drawDot(item);
     for (const item of marks) this.drawLabel(item, box);
+    if (hover?.destination) this.drawDestination(hover.destination, box);
     ctx.globalAlpha = 1;
   }
 
@@ -420,7 +475,7 @@ class TrapPlot {
     return Math.max(-1e9, Math.min(1e9, value));
   }
 
-  hit(p) {
+  hit(p, hovering = false) {
     const box = this.layout();
     if (!this.within(p, box)) return null;
     const { game, placing, canPlay, allowExceptional } = this.state;
@@ -428,9 +483,12 @@ class TrapPlot {
     const x = box.xMin + (p.x - box.left) / box.scale;
     const y = box.yMax - (p.y - box.top) / box.scale;
     if (placing) return { kind: "seed", label: "z₀′", value: TrapMath.seedAt(f, x, y, box.scale) };
+    let disk = null;
     if (canPlay) {
       const row = Math.floor(y / f.height);
-      let best = null, nearest = Math.min(19, Math.max(6, box.scale * 0.32));
+      const target = Math.min(19, Math.max(6, box.scale * 0.32));
+      // Extend hover to the disk interior without changing click targets.
+      let nearest = hovering && this.state.preview ? Math.max(target, box.scale) : target;
       for (let b = row; b <= row + 1; b++) {
         const a = Math.round(x - f.shift * b);
         const dy = y - (b === 0 ? 0 : b * f.height);
@@ -438,10 +496,10 @@ class TrapPlot {
         if (distance > nearest) continue;
         nearest = distance;
         const value = TrapMath.element(BigInt(a), BigInt(b));
-        best = { kind: "quotient", label: "q" + TrapMath.sub(game.moves.length), value,
+        disk = { kind: "quotient", interior: distance > target, label: "q" + TrapMath.sub(game.moves.length), value,
           blocked: TrapMath.exceptional(value) && !allowExceptional };
       }
-      if (best) return best;
+      if (disk && !disk.interior) return disk;
     }
     for (let i = game.moves.length; i >= 0; i--) {
       const value = i === 0 ? game.seed : game.moves[i - 1].after;
@@ -451,13 +509,19 @@ class TrapPlot {
         return { kind: "point", label: "z" + TrapMath.sub(i), value };
       }
     }
-    return null;
+    return disk;
   }
 
   setHover(hit) {
-    this.canvas.dataset.cursor = this.state.placing ? "pick" : hit ? "choose" : "";
+    this.canvas.dataset.cursor = this.state.placing ? "pick" : hit && !hit.interior ? "choose" : "";
     if (hit === this.hover || (hit && this.hover && hit.kind === this.hover.kind &&
         hit.label === this.hover.label && TrapMath.equal(hit.value, this.hover.value))) return;
+    const { game, preview, canPlay, allowExceptional } = this.state;
+    if (preview && canPlay && hit?.kind === "quotient" && !hit.blocked) {
+      hit.destination = game.preview(hit.value, allowExceptional).after;
+      const box = this.layout();
+      hit.offscreen = !this.within(this.screen(hit.destination, box), box);
+    }
     this.hover = hit;
     this.handlers.hover(hit);
     this.invalidate();
@@ -487,7 +551,7 @@ class TrapPlot {
     canvas.addEventListener("pointermove", event => {
       const next = position(event), pointer = this.pointers.get(event.pointerId);
       if (!pointer) {
-        if (!this.pointers.size && event.pointerType !== "touch") this.setHover(this.hit(next));
+        if (!this.pointers.size && event.pointerType !== "touch") this.setHover(this.hit(next, true));
         return;
       }
       const other = [...this.pointers.values()].find(item => item !== pointer);

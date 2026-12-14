@@ -37,7 +37,7 @@
           </div>
           <div class="plot-surface">
             <canvas id="plane" tabindex="0" aria-label="Interactive complex plane" aria-describedby="plot-help">Use Enter quotient to play a move by its lattice coordinates.</canvas>
-            <div id="plot-readout" class="plot-readout" hidden><span id="readout-value"></span><small id="readout-decimal"></small></div>
+            <div id="plot-readout" class="plot-readout" hidden><span id="readout-value"></span><span id="readout-next" hidden></span><small id="readout-decimal"></small></div>
           </div>
           <div class="plot-caption">
             <div class="legend" aria-label="Plot legend">
@@ -89,6 +89,7 @@
             <p id="seed-error" class="form-message" role="status"></p>
           </form>
           <label class="exception-check"><input type="checkbox" id="allow-exceptional" checked>Allow <span class="math">0, ±1</span> as quotients</label>
+          <label class="exception-check"><input type="checkbox" id="preview" checked>Preview next destination</label>
           <label class="exception-check"><input type="checkbox" id="fade-moves" checked>Fade previous moves</label>
           <label class="exception-check"><input type="checkbox" id="show-arrows">Show arrows</label>
         </section>
@@ -144,6 +145,7 @@
       <h3>Change the starting point</h3>
       <p>Use <b>Pick on plot</b> or type two coefficients in the basis <span class="math">{1, ω}</span>. A click favors simple fractions within a pixel. Fractions and finite decimals are exact. <b>Apply</b> starts a new run. A field change also starts a new run.</p>
       <h3>Read a move</h3>
+      <p>With <b>Preview next destination</b> on, hover over a disk to see the image point and a purple arrow. In overlaps, the nearest center determines the preview. Click a center to play. <b>Show arrows</b> controls arrows for completed moves.</p>
       <p>The dark circle belongs to the chosen quotient. Compare the old point with that circle and its image with the red unit circle. Select a history row to revisit the move. <b>Undo move</b> lets you try a different choice.</p>
       <p><b>Divisions</b> shows each equality with its actual remainder. The seed denominator is the least positive integer that clears both lattice coefficients. <b>Cartesian</b> shows exact real and imaginary terms, with a decimal approximation for each point.</p>
       <h3>Move around</h3>

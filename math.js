@@ -146,7 +146,7 @@ const TrapMath = (() => {
       return this.moves.at(-1)?.after ?? this.seed;
     }
 
-    play(q, allowExceptional = true) {
+    preview(q, allowExceptional = true) {
       if (this.finished) throw new Error("This sequence has terminated.");
       if (q.d !== 1n) throw new Error("A quotient needs two integer coefficients.");
       if (exceptional(q) && !allowExceptional) {
@@ -157,7 +157,11 @@ const TrapMath = (() => {
       const divisor = last?.remainder ?? this.b;
       const remainder = subtract(multiply(this.field, divisor, q), dividend);
       const after = divide(this.field, divisor, remainder);
-      const move = { q, before: this.point, after, dividend, divisor, remainder };
+      return { q, before: this.point, after, dividend, divisor, remainder };
+    }
+
+    play(q, allowExceptional = true) {
+      const move = this.preview(q, allowExceptional);
       this.moves.push(move);
       return move;
     }

@@ -101,3 +101,19 @@ test("custom negative squarefree fields use the correct ring basis", async () =>
     }
   }
 });
+
+test("preview computes the exact next point without playing a move", () => {
+  const game = new M.Game(f, seed);
+  const q = M.element(1n, 1n);
+  const preview = game.preview(q);
+  assert.deepEqual(preview.after, M.element(4n, -2n, 7n));
+  assert.throws(() => game.preview(M.element(0n), false));
+  assert.equal(game.moves.length, 0);
+  assert.deepEqual(game.point, seed);
+  assert.deepEqual(game.play(q), preview);
+  const next = game.preview(M.element(0n));
+  assert.equal(game.moves.length, 1);
+  assert.deepEqual(next, game.play(M.element(0n)));
+  game.undo();
+  assert.deepEqual(game.point, preview.after);
+});

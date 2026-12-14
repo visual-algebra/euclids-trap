@@ -74,6 +74,7 @@ h2 { font-size: 24px; line-height: 1.1; letter-spacing: -.035em; }
 #plane[data-cursor="pick"] { cursor: crosshair; }
 #plane[data-cursor="drag"] { cursor: grabbing; }
 .plot-readout { pointer-events: none; position: absolute; top: 8px; left: 52px; max-width: calc(100% - 72px); padding: 4px 9px; border: 1px solid #c6cdbf; border-radius: 5px; background: #fffef9f2; box-shadow: 0 1px 4px #263a2d0f; overflow-wrap: anywhere; }
+#readout-next { display: block; color: #6630ad; margin-top: 4px; font: 18px/1.2 var(--serif); }
 #readout-value { font: 17px/1.2 var(--serif); }
 #readout-decimal:not(:empty) { display: block; margin-top: 2px; }
 .plot-caption { border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; min-height: 42px; padding: 8px 16px; gap: 5px 12px; color: var(--muted); }
