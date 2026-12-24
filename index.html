@@ -12,6 +12,18 @@
   <script defer src="app.js"></script>
   <script async src="https://gc.zgo.at/count.js" data-goatcounter="https://visual-algebra.goatcounter.com/count"></script>
   <style>
+    .va-footer .va-credit { line-height: 1.8 }
+    .va-footer .va-credit a, .va-footer #va-open { text-decoration: underline; text-underline-offset: 3px }
+    .va-footer #va-open { display: inline; background: none; color: #065b52; font: inherit; font-weight: 600; padding: 0; margin: 0 0 0 6px; border: 0; min-height: 0; cursor: pointer }
+    #va-cite { box-sizing: border-box; width: min(550px,94vw); max-height: 90vh; overflow: auto; margin: auto; padding: 22px; background: white; color: #182e37; border: 1px solid #cddad8; border-radius: 14px; font: 14px/1.5 system-ui,sans-serif; text-align: left }
+    #va-cite::backdrop { background: #102d3880 }
+    #va-cite div { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+    #va-cite h2 { margin: 0; font: 24px Georgia,serif }
+    #va-cite button { cursor: pointer; border: 1px solid #a8c6c1; border-radius: 7px; padding: 6px 10px; background: white; color: #065b52; font: 600 13px system-ui,sans-serif }
+    #va-cite button:hover { background: #e7f5f0 }
+    #va-cite p, #va-cite pre { margin: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text }
+    #va-cite pre { background: #f1f6f5; padding: 12px; border-radius: 8px; font: 13px/1.5 monospace }
+    #va-cite small { display: block; color: #475f68; margin-top: 12px; font-size: 13px }
     .va-footer {
       box-sizing: border-box;
       width: min(92%, 1380px);
@@ -161,6 +173,9 @@
   <footer class="va-footer">
     <div class="va-links"><a href="https://www.math.clemson.edu/~macaule/" target="_blank" rel="noopener noreferrer">Matthew Macauley</a><a href="https://www.clemson.edu/science/academics/departments/mathstat/" target="_blank" rel="noopener noreferrer">Clemson University</a></div>
     <nav class="va-links" aria-label="Visual Algebra resources"><strong>Visual Algebra:</strong> <a href="https://www.math.clemson.edu/~macaule/visualalgebra/index.html" target="_blank" rel="noopener noreferrer">Book</a><a href="https://www.math.clemson.edu/~macaule/visualalgebra/index.html" target="_blank" rel="noopener noreferrer">Course materials</a><a href="https://visual-algebra.github.io/" target="_blank" rel="noopener noreferrer">Apps</a><a href="https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html" target="_blank" rel="noopener noreferrer">Videos</a></nav>
+      <small class="va-credit">© Matthew Macauley. You may share and adapt my original educational materials for noncommercial purposes with attribution. <a rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a><br>
+      These apps are freely available. Please give credit when using them in your work. <button type="button" id="va-open" aria-haspopup="dialog">How to cite</button>
+    </small>
   </footer>
   <dialog id="quotient-dialog" aria-labelledby="quotient-title">
     <div class="dialog-head"><h2 id="quotient-title">Enter quotient</h2><button class="close-dialog" aria-label="Close">×</button></div>
@@ -206,5 +221,45 @@
     </div>
   </dialog>
   <noscript>Enable JavaScript to play Euclid’s trap.</noscript>
+  <dialog id="va-cite" aria-labelledby="va-title">
+    <div><h2 id="va-title">How to cite</h2><button type="button" id="va-close">Close</button></div>
+    <p id="va-text">Macauley, Matthew. Euclid’s trap. Visual Algebra. https://visual-algebra.github.io/euclids-trap/</p>
+    <button type="button" data-va-copy="va-text">Copy citation</button>
+    <pre id="va-bib">@misc{macauleyEuclidsTrap,
+  author = {Macauley, Matthew},
+  title = {{Euclid's trap. Visual Algebra}},
+  howpublished = {\url{https://visual-algebra.github.io/euclids-trap/}}
+}</pre>
+    <button type="button" data-va-copy="va-bib">Copy BibTeX</button>
+    <span role="status"></span>
+    <small>We encourage you to cite the software, but doing so is optional. The CC BY-NC 4.0 license covers Matthew Macauley’s original text, diagrams and images on this page. It excludes software and third-party content. When sharing materials under this license, credit the author, link to the source and license, and indicate any changes.</small>
+  </dialog>
+  <script>
+    (() => {
+      const box = document.getElementById('va-cite');
+      const status = box.querySelector('[role=status]');
+      document.getElementById('va-open').onclick = () => {
+        status.textContent = '';
+        box.showModal();
+      };
+      document.getElementById('va-close').onclick = () => box.close();
+      for (const button of box.querySelectorAll('[data-va-copy]')) {
+        button.onclick = async () => {
+          const source = document.getElementById(button.dataset.vaCopy);
+          try {
+            await navigator.clipboard.writeText(source.textContent);
+            status.textContent = 'Copied';
+          } catch {
+            const range = document.createRange();
+            range.selectNodeContents(source);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            status.textContent = 'Text selected. Use your device’s Copy command.';
+          }
+        };
+      }
+    })();
+  </script>
 </body>
 </html>
