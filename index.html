@@ -12,6 +12,12 @@
   <script defer src="app.js"></script>
   <script async src="https://gc.zgo.at/count.js" data-goatcounter="https://visual-algebra.goatcounter.com/count"></script>
   <style>
+    .va-footer .va-author, .va-footer .va-social { display: flex; align-items: center; justify-content: center }
+    .va-footer .va-author { flex-wrap: wrap; gap: 4px 10px }
+    .va-footer .va-social a { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px }
+    .va-footer .va-social a:hover { background: #e0ece9 }
+    .va-footer .va-social svg { flex: none }
+    @media(max-width: 980px) { .va-footer { justify-content: center } }
     .va-footer .va-credit { line-height: 1.8 }
     .va-footer .va-credit a, .va-footer #va-open { text-decoration: underline; text-underline-offset: 3px }
     .va-footer #va-open { display: inline; background: none; color: #065b52; font: inherit; font-weight: 600; padding: 0; margin: 0 0 0 6px; border: 0; min-height: 0; cursor: pointer }
@@ -171,9 +177,9 @@
     </div>
   </main>
   <footer class="va-footer">
-    <div class="va-links"><a href="https://www.math.clemson.edu/~macaule/" target="_blank" rel="noopener noreferrer">Matthew Macauley</a><a href="https://www.clemson.edu/science/academics/departments/mathstat/" target="_blank" rel="noopener noreferrer">Clemson University</a></div>
+    <div class="va-author"><div class="va-links"><a href="https://www.math.clemson.edu/~macaule/" target="_blank" rel="noopener noreferrer">Matthew Macauley</a><a href="https://www.clemson.edu/science/academics/departments/mathstat/" target="_blank" rel="noopener noreferrer">Clemson University</a></div><div class="va-social"><a href="https://x.com/VisualAlgebra" aria-label="X" title="X" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="16" height="21" viewBox="0 0 24 24"><path fill="#182e37" fill-rule="evenodd" d="M18.9 1.2h3.7l-8.1 9.3L24 22.8h-7.45l-5.84-7.64-6.69 7.64H.3l8.68-9.93L0 1.2h7.64l5.28 6.98zM17.85 20.64h2.06L6.52 3.25H4.3z"/></svg></a><a href="https://bsky.app/profile/visualalgebra.bsky.social" aria-label="Bluesky" title="Bluesky" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="16" height="21" viewBox="0 0 24 24"><path fill="#1185fe" fill-rule="evenodd" d="M12 10.8C10.9 8.6 7.9 4.5 5.1 2.5 2.4.6 1.4.9.7 1.3 0 1.7 0 3 0 3.7s.4 5.7.7 6.5c.9 2.9 4.1 3.8 7.1 3.3-5.2.9-6.6 3.7-3.7 6.6 5.6 5.8 7.3-1.2 7.9-3.6.6 2.4 2.3 9.4 7.9 3.6 2.9-2.9 1.5-5.7-3.7-6.6 3 .5 6.2-.4 7.1-3.3.3-.8.7-5.8.7-6.5s0-2-.7-2.4c-.7-.4-1.7-.7-4.4 1.2-2.8 2-5.8 6.1-6.9 8.3Z"/></svg></a><a href="https://www.youtube.com/channel/UCH1cV4RtgI_N97M8jepiUzw" aria-label="Professor Macauley on YouTube" title="Professor Macauley on YouTube" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24"><path fill="#ed0014" fill-rule="evenodd" d="M12 3.5C1 3.5 0 3.5 0 12s1 8.5 12 8.5S24 20.5 24 12 23 3.5 12 3.5zM9.6 8.4l6.3 3.6-6.3 3.6z"/></svg></a></div></div>
     <nav class="va-links" aria-label="Visual Algebra resources"><strong>Visual Algebra:</strong> <a href="https://www.math.clemson.edu/~macaule/visualalgebra/index.html" target="_blank" rel="noopener noreferrer">Book</a><a href="https://www.math.clemson.edu/~macaule/visualalgebra/index.html" target="_blank" rel="noopener noreferrer">Course materials</a><a href="https://visual-algebra.github.io/" target="_blank" rel="noopener noreferrer">Apps</a><a href="https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html" target="_blank" rel="noopener noreferrer">Videos</a></nav>
-      <small class="va-credit">© Matthew Macauley. You may share and adapt my original educational materials for noncommercial purposes with attribution. <a rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a><br>
+      <small class="va-credit">You may share and adapt the original educational materials for noncommercial purposes with attribution. <a rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a><br>
       These apps are freely available. Please give credit when using them in your work. <button type="button" id="va-open" aria-haspopup="dialog">How to cite</button>
     </small>
   </footer>
