@@ -11,6 +11,34 @@
   <script defer src="plot.js"></script>
   <script defer src="app.js"></script>
   <script async src="https://gc.zgo.at/count.js" data-goatcounter="https://visual-algebra.goatcounter.com/count"></script>
+  <style>
+    .va-footer {
+      box-sizing: border-box;
+      width: min(92%, 1380px);
+      margin: 24px auto 0;
+      border-top: 1px solid #cddad8;
+      padding: 18px 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px 20px;
+      color: #536772;
+      font: 13px/1.6 system-ui, sans-serif;
+    }
+    .va-footer a { display: inline; font: inherit; color: #065b52; text-decoration: none; white-space: nowrap }
+    .va-footer a:hover, .va-footer a:focus-visible { text-decoration: underline; text-underline-offset: 3px }
+    .va-footer .va-links { display: inline; color: inherit; font: inherit; padding: 0; margin: 0; background: none }
+    .va-footer .va-links a + a { border-left: 1px solid #afc2bf; padding-left: 10px; margin-left: 10px }
+    .va-footer small { flex-basis: 100%; font-size: 12px }
+    .va-footer .va-paper { flex-basis: 100% }
+    .va-footer .va-paper span { display: block }
+    @media(max-width: 860px) {
+      .va-footer { justify-content: center; text-align: center }
+      .va-footer strong { display: block }
+      .va-footer .va-links a + a { padding-left: 6px; margin-left: 6px }
+    }
+  </style>
 </head>
 <body>
   <header class="masthead">
@@ -129,6 +157,10 @@
       </aside>
     </div>
   </main>
+  <footer class="va-footer">
+    <div class="va-links"><a href="https://www.math.clemson.edu/~macaule/" target="_blank" rel="noopener noreferrer">Matthew Macauley</a><a href="https://www.clemson.edu/science/academics/departments/mathstat/" target="_blank" rel="noopener noreferrer">Clemson University</a></div>
+    <nav class="va-links" aria-label="Visual Algebra resources"><strong>Visual Algebra:</strong> <a href="https://www.math.clemson.edu/~macaule/visualalgebra/index.html" target="_blank" rel="noopener noreferrer">Book</a><a href="https://www.math.clemson.edu/~macaule/visualalgebra/index.html" target="_blank" rel="noopener noreferrer">Course materials</a><a href="https://visual-algebra.github.io/" target="_blank" rel="noopener noreferrer">Apps</a><a href="https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html" target="_blank" rel="noopener noreferrer">Videos</a></nav>
+  </footer>
   <dialog id="quotient-dialog" aria-labelledby="quotient-title">
     <div class="dialog-head"><h2 id="quotient-title">Enter quotient</h2><button class="close-dialog" aria-label="Close">×</button></div>
     <form id="quotient-form">
