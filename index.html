@@ -29,6 +29,7 @@
     #va-cite button { cursor: pointer; border: 1px solid #a8c6c1; border-radius: 7px; padding: 6px 10px; background: white; color: #065b52; font: 600 13px system-ui,sans-serif }
     #va-cite button:hover { background: #e7f5f0 }
     #va-cite p, #va-cite pre { margin: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text }
+    #va-format { margin-top: 12px; padding: 5px; color: inherit; font: inherit }
     #va-cite pre { background: #f1f6f5; padding: 12px; border-radius: 8px; font: 13px/1.5 monospace }
     #va-cite small { display: block; color: #475f68; margin-top: 12px; font-size: 13px }
     .va-footer {
@@ -229,8 +230,13 @@
   <noscript>Enable JavaScript to play Euclid’s trap.</noscript>
   <dialog id="va-cite" aria-labelledby="va-title">
     <div><h2 id="va-title">How to cite</h2><button type="button" id="va-close">Close</button></div>
-    <p id="va-text">Macauley, Matthew. Euclid’s trap. Visual Algebra. https://visual-algebra.github.io/euclids-trap/</p>
-    <button type="button" data-va-copy="va-text">Copy citation</button>
+    <label for="va-format">Format</label>
+    <select id="va-format">
+      <option>BibTeX</option><option>APA</option><option>MLA</option><option>Chicago</option>
+    </select>
+    <p id="va-apa" hidden>Macauley, M. (n.d.). <i>Euclid’s trap. Visual Algebra</i>. https://visual-algebra.github.io/euclids-trap/</p>
+    <p id="va-mla" hidden>Macauley, Matthew. <i>Euclid’s trap. Visual Algebra</i>. https://visual-algebra.github.io/euclids-trap/.</p>
+    <p id="va-chicago" hidden>Macauley, Matthew. “Euclid’s trap. Visual Algebra.” https://visual-algebra.github.io/euclids-trap/.</p>
     <pre id="va-bib">@misc{macauleyEuclidsTrap,
   author = {Macauley, Matthew},
   title = {{Euclid's trap. Visual Algebra}},
@@ -245,10 +251,22 @@
       const box = document.getElementById('va-cite');
       const status = box.querySelector('[role=status]');
       document.getElementById('va-open').onclick = () => {
-        status.textContent = '';
+        format.value = 'BibTeX';
+        format.onchange();
         box.showModal();
       };
       document.getElementById('va-close').onclick = () => box.close();
+      const format = document.getElementById('va-format');
+      const copy = box.querySelector('[data-va-copy]');
+      format.onchange = () => {
+        const formats = { BibTeX: 'va-bib', APA: 'va-apa', MLA: 'va-mla', Chicago: 'va-chicago' };
+        for (const id of Object.values(formats)) {
+          document.getElementById(id).hidden = id !== formats[format.value];
+        }
+        copy.dataset.vaCopy = formats[format.value];
+        copy.textContent = 'Copy ' + format.value;
+        status.textContent = '';
+      };
       for (const button of box.querySelectorAll('[data-va-copy]')) {
         button.onclick = async () => {
           const source = document.getElementById(button.dataset.vaCopy);
