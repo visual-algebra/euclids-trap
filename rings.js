@@ -30,6 +30,7 @@ const RingGallery = (() => {
     const ctx = canvas.getContext("2d");
     ctx.translate(300,150);
     ctx.scale(40,-40);
+    const markers = [];
     for (const p of ps) {
       const layer = covers && DH.layerFor(f,p,el("filter").checked);
       const disks = new Path2D(), dots = new Path2D();
@@ -43,8 +44,9 @@ const RingGallery = (() => {
           const x = (i+shift)/p;
           disks.moveTo(x+r,y);
           disks.arc(x,y,r,0,Math.PI*2);
-          dots.moveTo(x+.05,y);
-          dots.arc(x,y,Math.min(.05,r*.2),0,Math.PI*2);
+          const dot = p === 1 ? .126 : .066;
+          dots.moveTo(x+dot,y);
+          dots.arc(x,y,dot,0,Math.PI*2);
         }
       }
       const hue = [0,164,15,225,42,300,190,340][p];
@@ -53,7 +55,10 @@ const RingGallery = (() => {
       ctx.lineWidth=.038;
       ctx.strokeStyle = 'hsl('+hue+' 43% 34% / .78)';
       ctx.stroke(disks);
-      ctx.fillStyle = 'hsl('+hue+' 44% 28%)';
+      markers.push({dots,color:p === 1 ? '#103f34' : 'hsl('+hue+' 56% 32%)'});
+    }
+    for (const {dots,color} of markers.reverse()) {
+      ctx.fillStyle = color;
       ctx.fill(dots);
     }
     return {canvas,ps};

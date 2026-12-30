@@ -291,3 +291,7 @@ h1 .app-home:hover,h1 .app-home:focus-visible{text-decoration:underline;text-dec
   #open-guide { padding-inline:2px; }
 }
 .entry-division-label { font:17px/1.35 var(--serif); }
+
+#home-link { border:0; background:transparent; gap:7px; font-weight:550; padding:7px; }
+#home-link:hover span { text-decoration:underline; text-underline-offset:3px; }
+@media(max-width:650px) { .ring-menu { grid-template-columns:repeat(2,minmax(0,1fr)); } }
