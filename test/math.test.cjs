@@ -117,3 +117,13 @@ test("preview computes the exact next point without playing a move", () => {
   game.undo();
   assert.deepEqual(game.point, preview.after);
 });
+
+test("A pair sent by Beyond Euclid retains its exact numerator and denominator", () => {
+  const a = M.element(-39n,6n), b = M.element(2n,14n);
+  const g = new M.Game(f,M.divide(f,a,b),{a,b});
+  assert.deepEqual(g.seed,M.element(-102n,279n,506n));
+  const move = g.play(M.element(0n,1n));
+  assert.deepEqual(move.dividend,a);
+  assert.deepEqual(move.divisor,b);
+  assert.deepEqual(move.remainder,M.subtract(M.multiply(f,b,move.q),a));
+});

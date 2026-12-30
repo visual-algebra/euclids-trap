@@ -3,8 +3,9 @@
 (() => {
   const M = TrapMath;
   const el = id => document.getElementById(id);
-  const initialField = M.fieldFor(-19n);
-  let game = new M.Game(initialField, M.defaultSeed(initialField));
+  const incoming = SeedLink.read(M);
+  const initialField = incoming?.field ?? M.fieldFor(-19n);
+  let game = new M.Game(initialField, incoming?.seed ?? M.defaultSeed(initialField), incoming);
   let output = "lattice", review = null, placing = false, edit = null;
   let fieldRequest = 0;
 
@@ -68,6 +69,13 @@
     const root = f.m === -1n ? "<mi>i</mi>" : "<msqrt><mrow><mo>−</mo><mn>" + (-f.m) + "</mn></mrow></msqrt>";
     const omega = f.trace ? "<mfrac><mrow><mn>1</mn><mo>+</mo>" + root + "</mrow><mn>2</mn></mfrac>" : root;
     el("basis").innerHTML = `<math displaystyle="true"><msub><mi>R</mi><mn>−${-f.m}</mn></msub><mo>=</mo><mi>ℤ</mi><mo>+</mo><mi>ℤ</mi><mi>ω</mi><mo>,</mo><mspace width="1.1em"/><mi>ω</mi><mo>=</mo>${omega}</math>`;
+    const escape = el("escape-link");
+    const supported = SeedLink.supported(f.m);
+    el("escape-note").hidden = supported;
+    escape.hidden = !supported || !!edit || placing;
+    escape.textContent = [-19n,-43n,-67n,-163n].includes(f.m)
+      ? "Escape the trap with smaller disks ↗" : "Compare this seed in Beyond Euclid ↗";
+    if (supported) escape.href = SeedLink.href("beyond-euclid",game);
     el("apply-seed").disabled = placing || !!edit?.error || (!edit && !game.moves.length);
     el("apply-seed").textContent = !edit && game.moves.length ? "Restart" : "Apply";
     el("seed-error").textContent = edit?.error ?? "";
@@ -212,7 +220,7 @@
   }
 
   function resetRun(field, seed) {
-    game = new M.Game(field, seed);
+    game = new M.Game(field, seed, seed === game.seed ? game : null);
     placing = false;
     edit = null;
     review = null;
@@ -401,6 +409,8 @@
       el("bounds-dialog").close();
     }
   });
+  el("field").value = game.field.m;
+  setInputs(game.seed);
   refreshBoard();
   renderHistory();
 })();

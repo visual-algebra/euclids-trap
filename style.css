@@ -238,3 +238,6 @@ dialog::backdrop { background: #17261d5c; }
 
 h1 .app-home{display:inline;font:inherit;letter-spacing:inherit;color:inherit;background:none;padding:0;margin:0;border:0;white-space:inherit;text-decoration:none;cursor:pointer}
 h1 .app-home:hover,h1 .app-home:focus-visible{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.17em}
+.brand, #escape-link { color:var(--green); }
+#escape-link { font-weight:600; text-underline-offset:3px; }
+.intro p.escape { margin-top:6px; font-size:14px; }

@@ -129,11 +129,11 @@ const TrapMath = (() => {
   }
 
   class Game {
-    constructor(field, seed) {
+    constructor(field, seed, pair = null) {
       this.field = field;
       this.seed = seed;
-      this.a = element(seed.u, seed.v);
-      this.b = element(seed.d);
+      this.a = pair?.a ?? element(seed.u, seed.v);
+      this.b = pair?.b ?? element(seed.d);
       this.seedPosition = coverPosition(field, seed);
       this.moves = [];
     }
