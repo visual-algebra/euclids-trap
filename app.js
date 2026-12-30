@@ -3,6 +3,8 @@
 (() => {
   const M = TrapMath;
   const el = id => document.getElementById(id);
+  const motion = el("game-motion"), speed = el("game-speed");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) motion.value = "step";
   const incoming = SeedLink.read(M);
   const initialField = incoming?.field ?? M.fieldFor(-19n);
   let game = new M.Game(initialField, incoming?.seed ?? M.defaultSeed(initialField), incoming);
@@ -232,6 +234,7 @@
 
   function commit(q) {
     if (!boardState().canPlay) return false;
+    const origin = { ...plot.view };
     try {
       game.play(q, el("allow-exceptional").checked);
     } catch (error) {
@@ -242,6 +245,7 @@
     refreshBoard();
     renderHistory(true);
     plot.showPoint(game.point);
+    plot.animateMove(origin, motion.value, Number(speed.value));
     return true;
   }
 

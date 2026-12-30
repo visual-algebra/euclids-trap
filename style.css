@@ -241,3 +241,7 @@ h1 .app-home:hover,h1 .app-home:focus-visible{text-decoration:underline;text-dec
 .brand, #escape-link { color:var(--green); }
 #escape-link { font-weight:600; text-underline-offset:3px; }
 .intro p.escape { margin-top:6px; font-size:14px; }
+
+.move-settings, .move-settings label { display:flex; align-items:center; gap:6px; font-size:13px; flex-wrap:wrap; }
+.move-settings { justify-content:space-between; margin-block:6px; gap:8px; }
+.move-settings select { font-size:13px; padding:5px 4px; width:auto; }

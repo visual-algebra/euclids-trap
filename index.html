@@ -152,6 +152,10 @@
             <p id="seed-error" class="form-message" role="status"></p>
           </form>
           <label class="exception-check"><input type="checkbox" id="allow-exceptional" checked>Allow <span class="math">0, ±1</span> as quotients</label>
+          <div class="move-settings">
+            <label>Point motion <select id="game-motion"><option value="curve">Curved path</option><option value="line">Straight path</option><option value="step">Step by step</option></select></label>
+            <label>Speed <select id="game-speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+          </div>
           <fieldset class="preview-options">
             <legend>Preview</legend>
             <div class="preview-choices">
@@ -227,7 +231,7 @@
       <p>Choose <b>Inversion geometry</b> to see a red arrow from the current point to the starting center and a blue arrow from the ending center to the image. The two lengths multiply to the square of the disk radius <i>R</i>. Divide each by <i>R</i> to see the reciprocal pair. Angles are measured from the positive horizontal direction, counterclockwise positive. The two angles have opposite signs. Here <i>R</i> = 1 and the ending center is the origin. Measurements are rounded.</p>
       <p>The dark circle belongs to the chosen quotient. Compare the old point with that circle and its image with the red unit circle. Select a history row to revisit the move. <b>Undo move</b> lets you try a different choice.</p>
       <p><b>Divisions</b> shows each equality with its actual remainder. The seed denominator is the least positive integer that clears both lattice coefficients. <b>Cartesian</b> shows exact real and imaginary terms, with a decimal approximation for each point.</p>
-      <h3>Move around</h3>
+      <h3>Move around</h3><p>Point motion controls how each move is drawn. Choose Curved path or Straight path to follow the point, or Step by step to jump directly to its destination.</p>
       <p>Drag to pan. Scroll or pinch to zoom around the pointer or gesture. With the plot focused, use the arrow keys, +, −, or Home. Open <b>Zoom</b> to set the window bounds.</p>
     </div>
   </dialog>

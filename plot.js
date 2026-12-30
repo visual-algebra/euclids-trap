@@ -84,7 +84,17 @@ class TrapPlot {
     this.bindNavigation();
   }
 
+  animateMove(origin, style, speed) {
+    if (style === "step") return;
+    const move = this.state.game.moves.at(-1);
+    this.flight = { move, origin, curved:style === "curve", start:performance.now(), duration:950/speed };
+    this.setHover(null);
+    this.invalidate();
+  }
+
   setState(state) {
+    if (this.flight && (state.review !== null || state.draft || state.placing ||
+        state.game.moves.at(-1) !== this.flight.move)) this.flight = null;
     const newField = state.game.field !== this.state.game.field;
     this.state = state;
     this.setHover(null);
@@ -160,7 +170,22 @@ class TrapPlot {
     ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
     ctx.fillStyle = "#fcfcf6";
     ctx.fillRect(0, 0, w, h);
+    // Follow the moving point with the camera on off-screen jumps.
+    // Keep the actual viewport at the target for navigation and undo.
+    const target = this.view;
+    if (this.flight) {
+      const {origin,start,duration} = this.flight;
+      const elapsed = Math.max(0, (performance.now()-start)/duration);
+      if (elapsed >= 1) this.flight = null;
+      else {
+        const t = elapsed*elapsed*(3-2*elapsed);
+        this.flight.t = t;
+        this.view = {...target, x:origin.x+(target.x-origin.x)*t, y:origin.y+(target.y-origin.y)*t};
+        this.invalidate();
+      }
+    }
     const box = this.layout(), step = niceTickStep(box.scale);
+    this.view = target;
     ctx.save();
     ctx.beginPath();
     ctx.rect(box.left, box.top, box.width, box.height);
@@ -380,7 +405,7 @@ class TrapPlot {
       this.disk(active.q, box, "#234e3d", "rgba(71, 116, 81, .07)", 2.2, TrapMath.exceptional(active.q));
       mark(active.q, box, "q" + TrapMath.sub(focus), "#214b39", 3.5, true);
     }
-    const hover = this.hover;
+    const hover = this.flight ? null : this.hover;
     if (hover?.kind === "quotient") {
       if (hover.geometry) {
         this.disk(hover.value, box, "#b6332a", "rgba(211,67,58,.12)", 3.2);
@@ -397,7 +422,7 @@ class TrapPlot {
     }
     ctx.globalAlpha = 1;
     if (active?.after) mark(active.before, box, "z" + TrapMath.sub(focus), "#a6463d", 4, false, true);
-    mark(point(result), box, "z" + TrapMath.sub(result), "#b53630", POINT_RADIUS);
+    if (!this.flight) mark(point(result), box, "z" + TrapMath.sub(result), "#b53630", POINT_RADIUS);
     const preview = hover?.kind === "seed" ? hover.value : draft;
     if (preview) mark(preview, box, "z₀′", "#9c5f2d", 4.5, true, true);
     if (this.state.showArrows) {
@@ -407,13 +432,51 @@ class TrapPlot {
         this.arrow(move, box);
       });
       ctx.globalAlpha = 1;
-      if (active) this.arrow(active, box);
+      if (active && !this.flight) this.arrow(active, box);
     }
     if (hover?.geometry) InversionGeometry.draw(this, box, hover);
     for (const item of marks) this.drawDot(item);
     for (const item of marks) this.drawLabel(item, box);
+    if (this.flight) this.drawTransit(this.flight, box);
     if (hover?.destination) this.drawDestination(hover.destination, box);
     ctx.globalAlpha = 1;
+  }
+
+  drawTransit({move, curved, t}, box) {
+    const ctx = this.ctx;
+    const a = this.screen(move.before, box), b = this.screen(move.after, box);
+    const dx = b.x-a.x, dy = b.y-a.y, length = Math.hypot(dx,dy);
+    if (!Number.isFinite(length) || !length) return;
+    // Bend toward the interior. Clamp the control point so the entire
+    // quadratic Bézier stays within the common viewport of the replay.
+    const mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+    const side = dx*(box.top+box.height/2-my) - dy*(box.left+box.width/2-mx);
+    const bend = curved ? Math.min(.36,75/length) * (side < 0 ? -1 : 1) : 0;
+    const cx = Math.max(box.left,Math.min(box.right,mx-dy*bend));
+    const cy = Math.max(box.top,Math.min(box.bottom,my+dx*bend));
+    // Split the path exactly at t to join the solid trail and dotted guide.
+    const u = 1-t;
+    const lx = u*a.x+t*cx, ly = u*a.y+t*cy;
+    const rx = u*cx+t*b.x, ry = u*cy+t*b.y;
+    const p = {x:u*lx+t*rx,y:u*ly+t*ry};
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#6243a6";
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([3,5]);
+    ctx.beginPath();
+    ctx.moveTo(p.x,p.y);
+    ctx.quadraticCurveTo(rx,ry,b.x,b.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(a.x,a.y);
+    ctx.quadraticCurveTo(lx,ly,p.x,p.y);
+    ctx.stroke();
+    this.drawDot({p,radius:13,color:"#6545af",opacity:.18});
+    this.drawDot({p,radius:6.5,color:"#5225a2",opacity:1});
+    ctx.restore();
   }
 
   grid(box, step, color, width) {
@@ -524,6 +587,7 @@ class TrapPlot {
   }
 
   setHover(hit) {
+    if (this.flight) hit = null;
     this.canvas.dataset.cursor = this.state.placing ? "pick" : hit && !hit.interior ? "choose" : "";
     if (hit === this.hover || (hit && this.hover && hit.kind === this.hover.kind &&
         hit.label === this.hover.label && TrapMath.equal(hit.value, this.hover.value))) return;
@@ -544,6 +608,11 @@ class TrapPlot {
 
   bindNavigation() {
     const canvas = this.canvas;
+    for (const type of ["pointerdown","wheel","keydown"]) {
+      canvas.addEventListener(type, () => {
+        if (this.flight) { this.flight = null; this.invalidate(); }
+      }, {passive:true});
+    }
     const position = event => {
       const rect = canvas.getBoundingClientRect();
       return { x: event.clientX - rect.left, y: event.clientY - rect.top };
