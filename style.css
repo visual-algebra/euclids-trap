@@ -245,3 +245,49 @@ h1 .app-home:hover,h1 .app-home:focus-visible{text-decoration:underline;text-dec
 .move-settings, .move-settings label { display:flex; align-items:center; gap:6px; font-size:13px; flex-wrap:wrap; }
 .move-settings { justify-content:space-between; margin-block:6px; gap:8px; }
 .move-settings select { font-size:13px; padding:5px 4px; width:auto; }
+
+/* Shared Visual Algebra navigation and ring previews. */
+:root { --serif:"STIX Two Text", Baskerville, "Palatino Linotype", Georgia, serif; }
+.masthead { background:#fafaf3; }
+.masthead-inner { min-height:60px; height:auto; gap:12px; flex-wrap:wrap; padding-block:9px; }
+.app-identity,.ring-menu,.ring-menu a,.ring-menu button { display:flex; align-items:center; }
+.app-identity { gap:18px; white-space:nowrap; }
+.app-title { color:var(--ink); font:400 23px/1.25 var(--serif); letter-spacing:-.6px; border-left:1px solid var(--line); padding-left:18px; text-decoration:none; }
+.app-title:hover { text-decoration:underline; text-underline-offset:3px; }
+.ring-menu { margin-left:auto; gap:7px; }
+.ring-menu a,.ring-menu button,#ring-switch button { color:#224f40; background:var(--surface); border:1px solid #bbcbbb; border-radius:7px; font:600 14px var(--sans); text-decoration:none; padding:8px 12px; gap:6px; min-height:36px; justify-content:center; text-align:center; }
+.ring-menu svg { flex:none; }
+.ring-menu a:hover,.ring-menu button:hover,#ring-switch button:hover { background:#edf1e7; }
+#ring-gallery { width:min(940px,95vw); color:var(--ink); }
+#ring-gallery p { color:var(--muted); font-size:15px; margin:8px 0 14px; }
+#ring-gallery .close-dialog { font-size:20px; padding:0; width:32px; height:32px; }
+#ring-switch { display:flex; gap:6px; margin-bottom:12px; }
+#ring-switch button[aria-pressed=true],#ring-switch button[aria-pressed=true]:hover { background:#224f40; color:white; }
+#ring-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+#ring-grid button { padding:0; background:var(--surface); border:1px solid #bdcdbf; border-radius:9px; overflow:hidden; text-align:left; color:#224f40; }
+#ring-grid button:is(:hover,[aria-current]) { border-color:#224f40; background:#e7efe3; box-shadow:0 0 0 1px #224f40; }
+#ring-grid canvas { display:block; width:100%; height:auto; aspect-ratio:2; background:#fffef9; border-bottom:1px solid var(--line); }
+#ring-grid span { display:inline-block; font:24px var(--serif); margin:5px 12px 8px; }
+#ring-grid small { float:right; margin:14px 10px 0 0; font:500 13px var(--sans); }
+.variable { font-family:var(--serif); font-weight:400; white-space:nowrap; }
+.variable sub,.math sub,#ring-grid sub { line-height:0; font-size:72%; font-style:normal; }
+@media(max-width:1060px) {
+  .ring-menu { order:3; width:100%; justify-content:flex-end; }
+}
+@media(max-width:650px) {
+  .app-identity { gap:8px; }
+  .app-title { font-size:19px; padding-left:9px; }
+  .masthead-inner { gap:7px; }
+  .ring-menu { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+  .ring-menu a,.ring-menu button { padding:5px 3px; font-size:12px; gap:3px; height:100%; }
+  #ring-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  #ring-gallery { padding:12px; }
+  #ring-grid span,#ring-grid small { display:block; float:none; margin:4px 7px; }
+  #ring-grid small { font-size:12px; margin-bottom:7px; }
+}
+@media(max-width:510px) {
+  .app-identity .brand { font-size:0; gap:0; }
+  .app-title { padding:0; border:0; }
+  #open-guide { padding-inline:2px; }
+}
+.entry-division-label { font:17px/1.35 var(--serif); }

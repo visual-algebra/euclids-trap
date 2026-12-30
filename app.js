@@ -6,7 +6,8 @@
   const motion = el("game-motion"), speed = el("game-speed");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) motion.value = "step";
   const incoming = SeedLink.read(M);
-  const initialField = incoming?.field ?? M.fieldFor(-19n);
+  const requested = new URLSearchParams(location.search).get("m");
+  const initialField = incoming?.field ?? M.fieldFor(RingGallery.includes(requested) ? BigInt(requested) : -19n);
   let game = new M.Game(initialField, incoming?.seed ?? M.defaultSeed(initialField), incoming);
   let output = "lattice", review = null, placing = false, edit = null;
   let fieldRequest = 0;
@@ -73,6 +74,7 @@
     el("basis").innerHTML = `<math displaystyle="true"><msub><mi>R</mi><mn>−${-f.m}</mn></msub><mo>=</mo><mi>ℤ</mi><mo>+</mo><mi>ℤ</mi><mi>ω</mi><mo>,</mo><mspace width="1.1em"/><mi>ω</mi><mo>=</mo>${omega}</math>`;
     const escape = el("escape-link");
     const supported = SeedLink.supported(f.m);
+    RingGallery.links(f.m,supported ? SeedLink.href("beyond-euclid",game) : null);
     el("escape-note").hidden = supported;
     escape.hidden = !supported || !!edit || placing;
     escape.textContent = [-19n,-43n,-67n,-163n].includes(f.m)
@@ -95,7 +97,7 @@
   }
 
   function displayTurn(symbol, title, detail, action) {
-    el("turn-symbol").textContent = symbol;
+    setNotation(el("turn-symbol"),symbol);
     el("turn-title").textContent = title;
     setNotation(el("turn-detail"), detail);
     el("turn-action").textContent = action;
@@ -130,31 +132,12 @@
 
   // Keep prose and operators wrappable. Typeset each fractional or radical
   // term from the exact formatter as a native MathML expression.
-  function setNotation(target, text) {
-    target.replaceChildren();
-    const terms = /(\d*)(i√(\d+)|ω|i)(?:\/(\d+))?|(\d+)\/(\d+)/g;
-    let offset = 0;
-    for (const match of text.matchAll(terms)) {
-      const [, scalar, unit, radicand, unitDenominator, integer, integerDenominator] = match;
-      const coefficient = integer ?? scalar;
-      const denominator = integerDenominator ?? unitDenominator;
-      if (!radicand && !denominator) continue;
-      target.append(text.slice(offset, match.index));
-      const math = document.createElementNS("http://www.w3.org/1998/Math/MathML", "math");
-      let numerator = coefficient ? "<mn>" + coefficient + "</mn>" : "";
-      if (unit) numerator += "<mi>" + (radicand ? "i" : unit) + "</mi>";
-      if (radicand) numerator += "<msqrt><mn>" + radicand + "</mn></msqrt>";
-      math.innerHTML = denominator ? "<mfrac><mrow>" + numerator + "</mrow><mn>" + denominator + "</mn></mfrac>" : numerator;
-      target.append(math);
-      offset = match.index + match[0].length;
-    }
-    target.append(text.slice(offset));
-  }
+  const setNotation = Notation.write;
 
   function appendText(parent, className, text) {
     const span = document.createElement("span");
     span.className = className;
-    if (className === "entry-math") setNotation(span, text);
+    if (className === "entry-math" || className === "entry-division-label") setNotation(span, text);
     else span.textContent = text;
     parent.append(span);
   }
@@ -185,7 +168,7 @@
       return row;
     }
     if (z || divisions) {
-      const seed = entry(-1, "Starting point");
+      const seed = entry(-1, "Starting seed");
       if (z) appendValue(seed, "z₀", game.seed);
       if (divisions) appendText(seed, "entry-math", "a = " + fmt(game.a) + ",  b = " + fmt(game.b));
     }
@@ -286,7 +269,7 @@
       else el("place-seed").click();
     }
     else {
-      el("quotient-formula").textContent = qName(game.moves.length) + " = u + vω";
+      setNotation(el("quotient-formula"), qName(game.moves.length) + " = u + vω");
       el("quotient-u").value = "";
       el("quotient-v").value = "0";
       el("quotient-error").textContent = "";
@@ -413,6 +396,7 @@
       el("bounds-dialog").close();
     }
   });
+  RingGallery.setup(() => game.field.m);
   el("field").value = game.field.m;
   setInputs(game.seed);
   refreshBoard();

@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f5ee">
   <title>Euclid’s trap · Visual Algebra</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=rings1">
   <script defer src="seed-link.js"></script>
   <script defer src="math.js"></script>
   <script defer src="geometry.js"></script>
-  <script defer src="plot.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="plot.js?v=rings1"></script>
+  <script defer src="notation.js"></script>
+  <script defer src="rings.js"></script>
+  <script defer src="app.js?v=rings1"></script>
   <script async src="https://gc.zgo.at/count.js" data-goatcounter="https://visual-algebra.goatcounter.com/count"></script>
   <style>
     .va-footer .va-author, .va-footer .va-social { display: flex; align-items: center; justify-content: center }
@@ -63,16 +65,21 @@
   </style>
 </head>
 <body>
-  <header class="masthead">
+  <header class="masthead" id="top">
     <div class="masthead-inner">
-      <a class="brand" style="text-decoration:none" href="https://visual-algebra.github.io/"><svg aria-hidden="true" class="va-topic-icon" width="29" height="29" style="flex:none" viewBox="0 0 44 44"><rect width="44" height="44" rx="11" fill="#224f40"/><g fill="none" stroke="#dae5c7"><circle cx="16.5" cy="22" r="14.3"/><circle cx="27.5" cy="22" r="14.3"/></g><circle cx="22" cy="22" r="2" fill="#f4e1a4"/></svg>Visual Algebra</a>
+      <div class="app-identity"><a class="brand" style="text-decoration:none" href="https://visual-algebra.github.io/"><svg aria-hidden="true" class="va-topic-icon" width="29" height="29" style="flex:none" viewBox="0 0 44 44"><rect width="44" height="44" rx="11" fill="#224f40"/><g fill="none" stroke="#dae5c7"><circle cx="16.5" cy="22" r="14.3"/><circle cx="27.5" cy="22" r="14.3"/></g><circle cx="22" cy="22" r="2" fill="#f4e1a4"/></svg>Visual Algebra</a><a class="app-title" href="#top">Euclid’s trap</a></div>
+      <nav class="ring-menu" aria-label="App menu">
+        <button id="open-rings" aria-haspopup="dialog"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>Ring gallery</button>
+        <a id="beyond-link" target="_blank" rel="noopener noreferrer" title="Open Beyond Euclid in a new tab"><span>Beyond Euclid</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3 10 14M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg></a>
+        <a id="related-link" target="_blank" rel="noopener noreferrer" title="Open Division Covers in a new tab"><span>Division Covers</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3 10 14M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg></a>
+      </nav>
       <button class="guide-button" id="open-guide"><span class="info-icon" aria-hidden="true">?</span>How to play</button>
     </div>
   </header>
   <main>
     <div class="intro">
       <div><h1><button type="button" onclick="window.scrollTo(0,0)" class="app-home" title="Home">Euclid’s trap</button></h1><p>Choose successive quotients to try to reach a quadratic integer.</p>
-      <p class="escape"><a id="escape-link">Escape the trap with smaller disks ↗</a><span id="escape-note" hidden>Beyond Euclid supports the nine imaginary quadratic PIDs.</span></p></div>
+      <p class="escape"><a id="escape-link" target="_blank" rel="noopener noreferrer">Escape the trap with smaller disks ↗</a><span id="escape-note" hidden>Beyond Euclid supports the nine imaginary quadratic PIDs.</span></p></div>
       <div class="recurrence" aria-label="z sub k plus one equals one over q sub k minus z sub k">
         <math displaystyle="true"><msub><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><msub><mi>q</mi><mi>k</mi></msub><mo>−</mo><msub><mi>z</mi><mi>k</mi></msub></mrow></mfrac></math>
       </div>
@@ -113,7 +120,7 @@
           </section>
         </section>
         <section class="turn-card" aria-labelledby="turn-title">
-          <span id="turn-symbol" class="turn-symbol" aria-hidden="true">q₀</span>
+          <span id="turn-symbol" class="turn-symbol" aria-hidden="true">q<sub>0</sub></span>
           <div class="turn-copy" aria-live="polite"><h2 id="turn-title">Choose a quotient</h2><p id="turn-detail">Click a lattice center to make your first move.</p></div>
           <button id="turn-action" class="turn-action">Enter quotient</button>
         </section>
@@ -140,7 +147,7 @@
           </form>
           <p class="basis math" id="basis"></p>
           <form id="seed-form" class="seed-form">
-            <div class="section-line"><label class="group-label" for="seed-u">Initial seed <span class="math">z₀</span></label>
+            <div class="section-line"><label class="group-label" for="seed-u">Starting seed <span class="math">z<sub>0</sub></span></label>
               <button type="button" id="place-seed" class="text-button" aria-pressed="false"><span class="target-icon" aria-hidden="true"></span><span id="place-label">Pick on plot</span></button>
             </div>
             <div class="coordinate-row">
@@ -148,7 +155,7 @@
               <label class="coordinate"><i>v</i><input id="seed-v" aria-label="Seed coefficient v" aria-describedby="seed-error" type="text" value="1/2" required spellcheck="false" autocomplete="off"></label>
               <button id="apply-seed" class="small" disabled>Apply</button>
             </div>
-            <div class="seed-detail"><span class="math">z₀ = u + vω</span><span class="position" id="seed-position">In a gap</span></div>
+            <div class="seed-detail"><span class="math">z<sub>0</sub> = u + vω</span><span class="position" id="seed-position">In a gap</span></div>
             <p id="seed-error" class="form-message" role="status"></p>
           </form>
           <label class="exception-check"><input type="checkbox" id="allow-exceptional" checked>Allow <span class="math">0, ±1</span> as quotients</label>
@@ -213,6 +220,12 @@
       <p class="form-message" id="bounds-error" role="status"></p><button class="primary">Apply zoom</button>
     </form>
   </dialog>
+  <dialog id="ring-gallery" aria-labelledby="ring-title">
+    <div class="dialog-head"><h2 id="ring-title">Ring gallery</h2><button class="close-dialog" aria-label="Close">×</button></div>
+    <p>Compare the unit disks at the same scale. Where do gaps first appear? Choose a ring to play.</p>
+
+    <div id="ring-grid"></div>
+  </dialog>
   <dialog id="guide-dialog" aria-labelledby="guide-title">
     <div class="dialog-head"><h2 id="guide-title">How to play</h2><button class="close-dialog" aria-label="Close">×</button></div>
     <div class="guide-copy">
@@ -220,9 +233,9 @@
       <h3>Compare with smaller disks</h3>
       <p>In any of the nine imaginary quadratic PIDs, use the link beneath the title to send your original pair to Beyond Euclid. There you can compare the Euclidean algorithm with Bianchi and Dedekind–Hasse.</p>
       <h3>Try the moves in the figure</h3>
-      <p>In the opening field <span class="math">m = −19</span>, choose <span class="math">q₀ = 1 + ω</span>, the center at <span class="math"><math><mo>(</mo><mn>1.5</mn><mo>,</mo><mfrac><msqrt><mn>19</mn></msqrt><mn>2</mn></mfrac><mo>)</mo></math></span>. Then choose <span class="math">q₁ = −2 + ω</span> on the same row. With <b>Enter quotient</b>, those lattice-coordinate pairs are <b>(1, 1)</b> and <b>(−2, 1)</b>.</p>
+      <p>In the opening field <span class="math">m = −19</span>, choose <span class="math">q<sub>0</sub> = 1 + ω</span>, the center at <span class="math"><math><mo>(</mo><mn>1.5</mn><mo>,</mo><mfrac><msqrt><mn>19</mn></msqrt><mn>2</mn></mfrac><mo>)</mo></math></span>. Then choose <span class="math">q<sub>1</sub> = −2 + ω</span> on the same row. With <b>Enter quotient</b>, those lattice-coordinate pairs are <b>(1, 1)</b> and <b>(−2, 1)</b>.</p>
       <details class="trap-note"><summary>What happens when I choose 0 or ±1?</summary>
-        <p>These choices are enabled by default. Uncheck <b>Allow 0, ±1</b> to play with the restricted rule. These quotients can send the point back outside the central disk. In the example above, try <span class="math">q₁ = 0</span> after <span class="math">q₀ = 1 + ω</span>. You land at <span class="math">−z₀</span> in the opposite gap. The theorem in the paper shows that every sequence starting strictly inside a gap continues forever, even with these choices.</p>
+        <p>These choices are enabled by default. Uncheck <b>Allow 0, ±1</b> to play with the restricted rule. These quotients can send the point back outside the central disk. In the example above, try <span class="math">q<sub>1</sub> = 0</span> after <span class="math">q<sub>0</sub> = 1 + ω</span>. You land at <span class="math">−z<sub>0</sub></span> in the opposite gap. The theorem in the paper shows that every sequence starting strictly inside a gap continues forever, even with these choices.</p>
       </details>
       <h3>Change the starting point</h3>
       <p>Use <b>Pick on plot</b> or type two coefficients in the basis <span class="math">{1, ω}</span>. A click favors simple fractions within a pixel. Fractions and finite decimals are exact. <b>Apply</b> starts a new run. A field change also starts a new run.</p>
