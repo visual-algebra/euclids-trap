@@ -9,7 +9,7 @@ const RingGallery = (() => {
     return new URL("../"+app+"/"+(location.protocol === "file:" ? "index.html" : ""),location.href);
   }
   function links(m,original) {
-    const related = url(covers ? "euclids-trap" : "division-covers");
+    const related = url(covers ? "euclids-trap" : "ugly-sweater-theorem");
     const beyond = url("beyond-euclid");
     if (includes(m)) {
       related.searchParams.set("m",m);
